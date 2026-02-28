@@ -9,7 +9,7 @@ from pathlib import Path
 
 from Cryptodome.Hash import SHA256
 from Cryptodome.PublicKey import RSA
-from Cryptodome.Signature import pss, PKCS1_v1_5
+from Cryptodome.Signature import pss, pkcs1_15
 from Cryptodome.Util.number import bytes_to_long, ceil_div, long_to_bytes
 from Cryptodome.Util.py3compat import bchr, bord, iter_range
 from Cryptodome.Util.strxor import strxor
@@ -78,11 +78,12 @@ def verify_rsa1024(
     md5 = MD5.new(data[IMAGE_FWTYPE_OFFSET:]).digest()
 
     h = SHA1.new(md5)
-    verifier = PKCS1_v1_5.new(key)
+    verifier = pkcs1_15.new(key)
     try:
-        return type(verifier).verify(verifier, h, signature)
+        verifier.verify(h, signature)
     except ValueError:
         return False
+    return True
 
 def decrypt_salt_from_signature(
     key: RSA.RsaKey,

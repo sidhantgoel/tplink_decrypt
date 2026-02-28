@@ -1,7 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "aes.h"
 #include "md5.h"
 #include "rsaVerify.h"
 
@@ -51,7 +50,7 @@ static int handle_fw_cloud(unsigned char *buf, int buf_len)
 
 	if (siglen == IMAGE_LEN_RSA2048_SIG) {
 		printf("RSA2048 PSS\r\n");
-		ret = rsaVerifyPSSSignByBase64EncodePublicKeyBlob(l_rsa2048PubKey, strlen(l_rsa2048PubKey),
+		ret = rsaVerifyPSSSignByBase64EncodePublicKeyBlob(l_rsa2048PubKey, strlen((char *)l_rsa2048PubKey),
 			buf + IMAGE_SIZE_FWTYPE, buf_len - IMAGE_SIZE_FWTYPE, sig_buf, siglen);
 	} else {
 		printf("RSA1024 PKCS\r\n");
@@ -75,10 +74,16 @@ void decrypt(const char *inputFile, const char *outputFile) {
     fseek(in, 0, SEEK_SET);
     fread(indata, 1, insize, in);
     fclose(in);
-    handle_fw_cloud(indata, insize);
+    int ret = handle_fw_cloud(indata, insize);
+    if (ret == 0) {
+        fprintf(stderr, "Failed to verify and decrypt the firmware file.\n");
+        free(indata);
+        return;
+    }
     FILE *out = fopen(outputFile, "wb");
     fwrite(indata, 1, insize, out);
     fclose(out);
+    printf("Decryption completed successfully.\n");
 }
 
 int main(int argc, char *argv[]) {
@@ -91,7 +96,6 @@ int main(int argc, char *argv[]) {
     const char *outputFile = argv[2];
 
     decrypt(inputFile, outputFile);
-    printf("Decryption completed successfully.\n");
 
     return EXIT_SUCCESS;
 }

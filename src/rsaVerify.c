@@ -266,7 +266,7 @@ static int rsa2_pss_sha256_verifysig(void *key, char *sig, int siglen, char *dat
 			memset(em, 0, 8);
 			memcpy(em + 8 + hashLen, salt, slen);
 
-			RSA_SHA256_Simple(data, datalen, em + 8);
+			RSA_SHA256_Simple((unsigned char *)data, datalen, em + 8);
 			RSA_SHA256_Simple(em, slen + 8 + hashLen, hash);
 
 #ifdef TEST_RSA
@@ -302,7 +302,7 @@ static int rsa2_pss_sha256_verifysig(void *key, char *sig, int siglen, char *dat
 				if (slen > 32 && memcmp(data + 0x240, magic, 20)) {
 					struct AES_key aes;
 					AES_set_decrypt_key(salt, 128, &aes);
-					AES_cbc_encrypt(data + 0x230 - 20, data + 0x230 - 20, (datalen - 0x230 + 20) & ~0xF, &aes, salt + 16, 0);
+					AES_cbc_encrypt((unsigned char *)data + 0x230 - 20, (unsigned char *)data + 0x230 - 20, (datalen - 0x230 + 20) & ~0xF, &aes, salt + 16, 0);
 				}
 			}
 		}
